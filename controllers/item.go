@@ -26,3 +26,28 @@ func CreateItem(c *gin.Context) {
 	c.JSON(http.StatusCreated, item)
 
 }
+
+func GetItems(c *gin.Context) {
+	query := "SELECT * FROM items"
+
+	rows, err := config.DB.Query(query)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to get all items", "err": fmt.Sprintf("%s", err)})
+	}
+	defer rows.Close()
+
+	var items []models.Item
+
+	for rows.Next() {
+		var item models.Item
+
+		err := rows.Scan(&item.ID, &item.Name, &item.Description, &item.Price)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "failed rows scan", "err": fmt.Sprintf("%s", err)})
+			return
+		}
+		items = append(items, item)
+	}
+	c.JSON(http.StatusOK, items)
+
+}

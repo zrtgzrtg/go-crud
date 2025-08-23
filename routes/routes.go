@@ -7,4 +7,5 @@ import (
 
 func SetupRoutes(router *gin.Engine) {
 	router.POST("/items", controllers.CreateItem)
+	router.GET("/items", controllers.GetItems)
 }
