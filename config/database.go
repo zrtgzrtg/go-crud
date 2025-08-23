@@ -4,18 +4,20 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"os"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
-var db *sql.DB
+var DB *sql.DB
 
-func connectDB() {
+func ConnectDB() {
 	var err error
-	dsn := "postgres://username:password@localhost:5432/crud_app"
-	db, err = sql.Open("pgx", dsn)
+	dsn := os.Getenv("DB_STRING")
+	DB, err = sql.Open("pgx", dsn)
 	if err != nil {
 		log.Fatalf("Could not connect", err)
-
-		fmt.Println("DB connected")
 	}
+	fmt.Println("DB connected")
 
 }

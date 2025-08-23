@@ -1,8 +1,11 @@
 package controllers
 
 import (
-	"crud-app/models"
+	"fmt"
 	"net/http"
+
+	"github.com/zrtgzrtg/go-crud/config"
+	"github.com/zrtgzrtg/go-crud/models"
 
 	"github.com/gin-gonic/gin"
 )
@@ -15,9 +18,9 @@ func CreateItem(c *gin.Context) {
 		return
 	}
 	query := "INSERT INTO items (name, description, price) VALUES ($1, $2, $3) RETURNING id"
-	err2 := config.db.query(query, item.Name, item.Description, item.Price).Scan(&item.ID)
+	err2 := config.DB.QueryRow(query, item.Name, item.Description, item.Price).Scan(&item.ID)
 	if err2 != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create item"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create item", "err": fmt.Sprintf("%s", err2)})
 		return
 	}
 	c.JSON(http.StatusCreated, item)
